@@ -1,0 +1,13 @@
+{
+  "version": "1.0.0",
+  "brand": { "name": "Hiago Veículos", "fullName": "Hiago Veículos e Financiamentos", "taglinesObserved": [{ "text": "#CLIENTE HIAGO" }, { "text": "Chama no Direct" }], "values": [] },
+  "identidadeSite": {
+    "status": "sem site; identidade tirada do logo e dos posts do Instagram (@hiagoveiculossg)",
+    "palette": { "bg": "#0F172A", "fg": "#ffffff", "ember": "#1E40AF", "filament": "#E02424", "glow": "#3B82F6", "dark": "#0F172A" },
+    "typography": { "display": { "family": "Montserrat", "use": "títulos 800-900" }, "accent": { "family": "Montserrat", "use": "texto 600-700" } },
+    "material": "Garagem: vídeo real do carro, pílulas brancas/vermelhas, chamadas com linha, checklist, faixas azul e vermelha",
+    "appliedTo": ["templates sem IA", "Reels premium"], "pendingFor": ["interface do Studio (rebatismo)"]
+  },
+  "identidadeOriginal": { "logo": { "description": "Silhueta de carro em azul com estrelas, monograma HD azul e 'Hiago' em vermelho; 'Veículos e Financiamentos' em azul." } },
+  "evolucaoPremium": { "palette": {}, "status": "não se aplica" }
+}
