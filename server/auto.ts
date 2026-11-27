@@ -375,6 +375,12 @@ export function mountAuto(app: Express, db: DB, g: Guards) {
     res.json({ ok: true });
   });
 
+  // ───── logar uma vez, no PC da loja, nas contas que os robôs vão usar (Instagram, WhatsApp Web, portais) ─────
+  app.post('/api/auto/logar-pc-loja', owner, (req, res) => {
+    const jid = id();
+    db.prepare('INSERT INTO jobs (id, tenant_id, version_id, op, payload, status, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?)').run(jid, T(req), null, 'auto.portais', j({ login: true }), 'fila', now(), now());
+    res.json({ jobId: jid });
+  });
   // ───── portais dos bancos no PC da loja (motor + Playwright) ─────
   app.post('/api/auto/credit/:id/portais', editor, (req, res) => {
     const r = db.prepare('SELECT id FROM credit_requests WHERE id = ? AND tenant_id = ?').get(String(req.params.id), T(req)) as any;
@@ -392,6 +398,9 @@ export function mountAuto(app: Express, db: DB, g: Guards) {
     const jb = db.prepare("SELECT * FROM jobs WHERE id = ? AND tenant_id = ? AND engine_id = ? AND op = 'auto.portais' AND status = 'executando'").get(String(req.params.id), e.tenant_id, e.id) as any;
     if (!jb) return res.status(404).json({ error: 'trabalho não encontrado' });
     const p = pj<any>(jb.payload, {});
+    if (p.login) return res.json({ ficha: 'Entre uma vez em cada aba e marque "manter conectado". Os robôs usam estas sessões.', portals: [
+      { bank: 'instagram', name: 'Instagram', portal: 'https://www.instagram.com/accounts/login/' }, { bank: 'whatsapp', name: 'WhatsApp Web', portal: 'https://web.whatsapp.com/' },
+      ...PLATFORMS.filter((x) => x.url).map((x) => { const c = conn(db, e.tenant_id, 'anuncio', x.key); return { bank: x.key, name: x.name, portal: x.url!, user: c?.secret?.user || c?.config.user, password: c?.secret?.password }; })] });
     const r = db.prepare('SELECT * FROM credit_requests WHERE id = ? AND tenant_id = ?').get(p.requestId, e.tenant_id) as any;
     if (!r) return res.status(404).json({ error: 'ficha não encontrada' });
     const b = pj<any>(decrypt(r.buyer), {});
