@@ -20,7 +20,7 @@ import { syncStock } from './stock.ts';
 import { mountAuto } from './auto.ts';
 import { analyze, applySuggestion, getSettings, saveSettings } from './metrics.ts';
 
-export const ENGINE_OPS = ['render.story', 'render.carousel', 'render.reel', 'render.template', 'analyze.video'] as const;
+export const ENGINE_OPS = ['render.story', 'render.carousel', 'render.reel', 'render.template', 'auto.portais', 'analyze.video'] as const;
 const LEASE_MS = 90_000;
 const MAX_ATTEMPTS = 3;
 const BRAND_DIR = resolve('brand-intelligence');
@@ -489,7 +489,7 @@ export function createApp(db: DB) {
         db.prepare("UPDATE versions SET outputs = ?, status = 'pronta', params = ? WHERE id = ?").run(j(outputs), j(params), jb.version_id);
         db.prepare("UPDATE productions SET status = 'revisao', updated_at = ? WHERE id = ?").run(now(), v.production_id);
       }
-      recordUsage(db, jb.tenant_id, 'render', 1, 0, { op: jb.op, seconds: Number(req.body?.seconds) || null, engine: (req as any).engine.id });
+      if (jb.op !== 'auto.portais') recordUsage(db, jb.tenant_id, 'render', 1, 0, { op: jb.op, seconds: Number(req.body?.seconds) || null, engine: (req as any).engine.id });
     });
     res.json({ ok: true });
   });
@@ -840,7 +840,7 @@ export function createApp(db: DB) {
     }));
   }
 
-  mountAuto(app, db, { auth, editor, owner, ah });
+  mountAuto(app, db, { auth, editor, owner, ah, engineAuth });
 
   // ───────── Front-end (build) ─────────
   const dist = resolve('dist');

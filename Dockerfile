@@ -8,6 +8,7 @@ RUN npm init -y >/dev/null && npm pkg set type=module && npm install --omit=dev 
 COPY server ./server
 COPY shared ./shared
 COPY brand-intelligence ./brand-intelligence
+COPY hiago-templates/artes.json ./hiago-templates/artes.json
 COPY dist ./dist
 COPY deploy/entrypoint.sh /entrypoint.sh
 ENV NODE_ENV=production TZ=America/Sao_Paulo BDX_DATA_DIR=/data PORT=8080

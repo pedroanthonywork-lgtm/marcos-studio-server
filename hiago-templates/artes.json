@@ -1,0 +1,58 @@
+{
+  "loja": "Hiago Veículos",
+  "observado": "Feed da loja: posts 'VENDIDO' com faixa do nome e rodapé vermelho/azul, fotos de estoque com adesivo 'CHAMA NO DIRECT', muitos vídeos do próprio Hiago falando para a câmera; destaques Clientes, Perguntas, Vendas, Estoque.",
+  "modelos": {
+    "direct": {
+      "nome": "Chama no Direct", "desc": "Carro do estoque com o adesivo 'Chama no Direct' que a loja já usa.", "html": "arte_direct.html", "fotos": [1, 1], "nomeia": "modelo",
+      "campos": [
+        { "k": "modelo", "label": "Modelo", "obrigatorio": true, "max": 26, "exemplo": "Spin LTZ 1.8" },
+        { "k": "ano", "label": "Ano", "max": 12, "exemplo": "2019/2019" },
+        { "k": "km", "label": "Km", "max": 14, "exemplo": "78.000" },
+        { "k": "preco", "label": "Preço", "max": 16, "exemplo": "69.900" }
+      ]
+    },
+    "chegou": {
+      "nome": "Acabou de chegar", "desc": "Novidade no pátio com faixas de 'Acabou de chegar'.", "html": "arte_chegou.html", "fotos": [1, 1], "nomeia": "modelo",
+      "campos": [
+        { "k": "modelo", "label": "Modelo", "obrigatorio": true, "max": 26, "exemplo": "Jeep Renegade" },
+        { "k": "ano", "label": "Ano", "max": 12, "exemplo": "2021/2021" },
+        { "k": "faixa", "label": "Texto da faixa", "max": 22, "padrao": "ACABOU DE CHEGAR", "exemplo": "ACABOU DE CHEGAR" }
+      ]
+    },
+    "placa": {
+      "nome": "Placa Mercosul", "desc": "O nome do carro dentro de uma placa Mercosul, com preço se tiver.", "html": "arte_placa.html", "fotos": [1, 1], "nomeia": "modelo",
+      "campos": [
+        { "k": "modelo", "label": "Modelo (cabe na placa)", "obrigatorio": true, "max": 14, "exemplo": "RENEGADE" },
+        { "k": "versao", "label": "Versão", "max": 28, "exemplo": "Longitude 1.8 Flex" },
+        { "k": "ano", "label": "Ano", "max": 12, "exemplo": "2021/2021" },
+        { "k": "preco", "label": "Preço", "max": 16, "exemplo": "99.900" }
+      ]
+    },
+    "aprovado": {
+      "nome": "Crédito aprovado", "desc": "Carimbo 'APROVADO' na foto do cliente (use só quando o crédito saiu de verdade).", "html": "arte_aprovado.html", "fotos": [1, 1], "nomeia": "nomes",
+      "campos": [
+        { "k": "nomes", "label": "Nome(s) do cliente", "obrigatorio": true, "max": 50, "exemplo": "Lucian e família" },
+        { "k": "carro", "label": "Carro", "max": 30, "exemplo": "Gol 1.0 2015" },
+        { "k": "carimbo", "label": "Carimbo", "max": 12, "padrao": "APROVADO", "exemplo": "APROVADO" }
+      ]
+    },
+    "responde": {
+      "nome": "Hiago responde", "desc": "Pergunta de cliente + resposta, no estilo da caixinha de perguntas.", "html": "arte_responde.html", "fotos": [0, 1], "nomeia": "pergunta",
+      "campos": [
+        { "k": "pergunta", "label": "Pergunta", "obrigatorio": true, "max": 90, "exemplo": "Vocês aceitam carro na troca?" },
+        { "k": "resposta", "label": "Resposta", "obrigatorio": true, "max": 180, "exemplo": "Escreva a resposta como a loja responderia" },
+        { "k": "quem", "label": "Quem responde", "max": 24, "padrao": "Hiago Veículos" }
+      ]
+    },
+    "grade": {
+      "nome": "Pátio da semana", "desc": "2 a 4 carros num post, numerados, com o nome de cada um.", "html": "arte_grade.html", "fotos": [2, 4], "nomeia": "titulo",
+      "campos": [
+        { "k": "titulo", "label": "Título", "max": 22, "padrao": "NO PÁTIO DA HIAGO", "exemplo": "NO PÁTIO DA HIAGO" },
+        { "k": "c1", "label": "Carro 1", "max": 24 },
+        { "k": "c2", "label": "Carro 2", "max": 24 },
+        { "k": "c3", "label": "Carro 3", "max": 24 },
+        { "k": "c4", "label": "Carro 4", "max": 24 }
+      ]
+    }
+  }
+}

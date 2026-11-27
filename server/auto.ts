@@ -7,17 +7,17 @@ import { type DB, audit, id, j, now, pj, tx } from './db.ts';
 import { encrypt, decrypt, randomToken } from './security.ts';
 
 type H = (req: Request, res: Response, next: NextFunction) => unknown;
-type Guards = { auth: RequestHandler; editor: RequestHandler; owner: RequestHandler; ah: (fn: (req: Request, res: Response) => unknown) => H };
+type Guards = { auth: RequestHandler; editor: RequestHandler; owner: RequestHandler; engineAuth: H; ah: (fn: (req: Request, res: Response) => unknown) => H };
 
 
 // ───────── catálogos ─────────
-export const PLATFORMS: { key: string; name: string; url?: string; builtin?: boolean }[] = [
+export const PLATFORMS: { key: string; name: string; url?: string; builtin?: boolean; how?: string }[] = [
   { key: 'site', name: 'Site próprio (vitrine Hiago)', builtin: true },
-  { key: 'webmotors', name: 'Webmotors', url: 'https://www.webmotors.com.br' },
-  { key: 'napista', name: 'Na Pista', url: 'https://www.napista.com.br' },
-  { key: 'mobiauto', name: 'Mobiauto', url: 'https://www.mobiauto.com.br' },
-  { key: 'icarros', name: 'iCarros', url: 'https://www.icarros.com.br' },
-  { key: 'autoline', name: 'Autoline', url: 'https://www.autoline.com.br' },
+  { key: 'webmotors', name: 'Webmotors', url: 'https://www.webmotors.com.br', how: 'Pedir ao gerente de conta Webmotors a chave de API do Cockpit (usuário com permissão de API) para integração de estoque.' },
+  { key: 'napista', name: 'Na Pista', url: 'https://www.napista.com.br', how: 'Na Pista importa estoque por feed XML: envie o link XML abaixo ao suporte do Na Pista.' },
+  { key: 'mobiauto', name: 'Mobiauto', url: 'https://www.mobiauto.com.br', how: 'Sem API pública: peça ao comercial da Mobiauto (faleconosco@mobiauto.com.br) a leitura do feed XML ou o acesso de integração.' },
+  { key: 'icarros', name: 'iCarros', url: 'https://www.icarros.com.br', how: 'Sem API pública: no Portal Revenda do iCarros, peça ao suporte a leitura do feed XML ou o acesso de integração.' },
+  { key: 'autoline', name: 'Autoline', url: 'https://www.autoline.com.br', how: 'Peça ao suporte da Autoline a leitura do feed XML ou o acesso de integração.' },
 ];
 export const BANKS = [
   { key: 'bv', name: 'BV' }, { key: 'bradesco', name: 'Bradesco' }, { key: 'itau', name: 'Itaú' }, { key: 'pan', name: 'PAN' }, { key: 'santander', name: 'Santander' },
@@ -373,6 +373,34 @@ export function mountAuto(app: Express, db: DB, g: Guards) {
     tx(db, () => { db.prepare('DELETE FROM credit_quotes WHERE request_id = ?').run(r.id); db.prepare('DELETE FROM credit_requests WHERE id = ?').run(r.id); });
     audit(db, T(req), req.me!.id, 'credito.excluir', { id: r.id });
     res.json({ ok: true });
+  });
+
+  // ───── portais dos bancos no PC da loja (motor + Playwright) ─────
+  app.post('/api/auto/credit/:id/portais', editor, (req, res) => {
+    const r = db.prepare('SELECT id FROM credit_requests WHERE id = ? AND tenant_id = ?').get(String(req.params.id), T(req)) as any;
+    if (!r) return res.status(404).json({ error: 'Ficha não encontrada.' });
+    const banks = BANKS.filter((b) => conn(db, T(req), 'banco', b.key)?.config.portal).map((b) => b.key);
+    if (!banks.length) return res.status(400).json({ error: 'Nenhum banco com portal configurado. Configure em Configurações › Bancos.' });
+    const jid = id();
+    db.prepare('INSERT INTO jobs (id, tenant_id, version_id, op, payload, status, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?)').run(jid, T(req), null, 'auto.portais', j({ requestId: r.id, banks }), 'fila', now(), now());
+    audit(db, T(req), req.me!.id, 'credito.portais', { id: r.id, banks });
+    res.json({ jobId: jid, banks: banks.length });
+  });
+  /** O motor busca os acessos na hora de abrir (nada de senha gravada na fila). Só o motor que pegou o trabalho, enquanto executa. */
+  app.get('/api/engine/auto/portais/:id', g.engineAuth, (req, res) => {
+    const e = (req as any).engine;
+    const jb = db.prepare("SELECT * FROM jobs WHERE id = ? AND tenant_id = ? AND engine_id = ? AND op = 'auto.portais' AND status = 'executando'").get(String(req.params.id), e.tenant_id, e.id) as any;
+    if (!jb) return res.status(404).json({ error: 'trabalho não encontrado' });
+    const p = pj<any>(jb.payload, {});
+    const r = db.prepare('SELECT * FROM credit_requests WHERE id = ? AND tenant_id = ?').get(p.requestId, e.tenant_id) as any;
+    if (!r) return res.status(404).json({ error: 'ficha não encontrada' });
+    const b = pj<any>(decrypt(r.buyer), {});
+    const v = r.vehicle_id ? db.prepare('SELECT * FROM vehicles WHERE id = ?').get(r.vehicle_id) as any : null;
+    const ficha = [`Nome: ${b.name}`, `CPF: ${b.cpf}`, b.birth && `Nascimento: ${b.birth}`, b.phone && `Celular: ${b.phone}`, b.email && `E-mail: ${b.email}`, b.income && `Renda: ${brl(b.income)}`,
+      b.job && `Profissão: ${b.job}`, b.mother && `Mãe: ${b.mother}`, b.cep && `CEP: ${b.cep}`, b.address && `Endereço: ${b.address}`, v && `Veículo: ${title(v)}`, v?.plate && `Placa: ${v.plate}`,
+      r.amount_cents && `Valor: ${brl(r.amount_cents)}`, r.down_cents && `Entrada: ${brl(r.down_cents)}`, r.months && `Prazo: ${r.months} meses`].filter(Boolean).join('\n');
+    audit(db, e.tenant_id, null, 'credito.portais.motor', { id: r.id, engine: e.id });
+    res.json({ ficha, portals: (p.banks as string[]).map((k) => { const c = conn(db, e.tenant_id, 'banco', k); return c?.config.portal ? { bank: k, name: BANKS.find((x) => x.key === k)?.name, portal: c.config.portal, user: c.secret?.user || c.config.user, password: c.secret?.password } : null; }).filter(Boolean) });
   });
 
   // ───── visão geral ─────
