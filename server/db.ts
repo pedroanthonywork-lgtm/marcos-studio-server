@@ -76,6 +76,8 @@ const MIGRATIONS: string[] = [
    CREATE INDEX strategies_tenant ON strategies(tenant_id, created_at);`,
   // v5: HIAGO AUTO — estoque de veículos, anúncios, conexões e financiamentos (server/auto.ts)
   AUTO_SCHEMA,
+  // v6: categoria (carroceria) do veículo: o site monta os departamentos por ela
+  `ALTER TABLE vehicles ADD COLUMN category TEXT;`,
 ];
 
 export type DB = DatabaseSync;

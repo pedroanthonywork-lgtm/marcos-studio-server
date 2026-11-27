@@ -24,6 +24,7 @@ export const BANKS = [
   { key: 'c6', name: 'C6' }, { key: 'volkswagen', name: 'Banco Volkswagen' }, { key: 'safra', name: 'Safra' }, { key: 'omni', name: 'Omni' }, { key: 'bbc', name: 'BBC' },
 ] as const;
 const STATUS = ['disponivel', 'reservado', 'vendido'] as const;
+export const CATS = ['Hatch', 'Sedã', 'SUV', 'Picape', 'Minivan', 'Utilitário', 'Moto'];
 const QUOTE_STATUS = ['aguardando', 'em-analise', 'aprovado', 'recusado', 'pendencia', 'erro'] as const;
 
 // Adaptadores reais por plataforma. Vazio de propósito: cada portal exige contrato/credencial de integrador e o
@@ -49,7 +50,7 @@ export const title = (v: any) => [v.brand, v.model, v.version].filter(Boolean).j
 
 /** Cabeçalho da planilha exportada (Revenda Fácil ou outra) → campo do veículo. */
 const HEADERS: [RegExp, string][] = [[/placa/, 'plate'], [/marca|fabricante/, 'brand'], [/^modelo$|modelo/, 'model'], [/vers/, 'version'], [/ano/, 'year'],
-  [/pre[cç]o|valor.*venda|^valor/, 'price'], [/km|quilom/, 'km'], [/cor/, 'color'], [/combust/, 'fuel'], [/c[aâ]mbio/, 'transmission'], [/opcion|acess|caracter/, 'features'], [/obs|descri/, 'description']];
+  [/pre[cç]o|valor.*venda|^valor/, 'price'], [/km|quilom/, 'km'], [/cor/, 'color'], [/carroc|categ|tipo/, 'category'], [/combust/, 'fuel'], [/c[aâ]mbio/, 'transmission'], [/opcion|acess|caracter/, 'features'], [/obs|descri/, 'description']];
 export function mapHeaders(headers: string[]) {
   const n = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
   const out: Record<number, string> = {};
@@ -73,11 +74,11 @@ export function parseTable(text: string): string[][] {
 
 function vehicleFromInput(b: any) {
   const features = Array.isArray(b.features) ? b.features : str(b.features, 2000).split(/[,;\n]/);
-  return { plate: normPlate(b.plate), brand: str(b.brand, 40), model: str(b.model, 60), version: str(b.version, 80) || null, year: str(b.year, 15) || null,
+  return { plate: normPlate(b.plate), category: CATS.includes(str(b.category, 20)) ? str(b.category, 20) : null, brand: str(b.brand, 40), model: str(b.model, 60), version: str(b.version, 80) || null, year: str(b.year, 15) || null,
     price_cents: cents(b.price), km: intOf(b.km), color: str(b.color, 30) || null, fuel: str(b.fuel, 30) || null, transmission: str(b.transmission, 30) || null,
     features: j(features.map((f: unknown) => str(f, 60)).filter(Boolean).slice(0, 40)), description: str(b.description, 4000) || null };
 }
-const vehicleJson = (v: any, listings: any[] = []) => v && ({ id: v.id, plate: v.plate, brand: v.brand, model: v.model, version: v.version, year: v.year, price: v.price_cents, km: v.km,
+const vehicleJson = (v: any, listings: any[] = []) => v && ({ id: v.id, plate: v.plate, category: v.category, brand: v.brand, model: v.model, version: v.version, year: v.year, price: v.price_cents, km: v.km,
   color: v.color, fuel: v.fuel, transmission: v.transmission, features: pj(v.features, []), description: v.description, status: v.status, media: pj<string[]>(v.media, []),
   source: v.source, title: title(v), createdAt: v.created_at, updatedAt: v.updated_at, soldAt: v.sold_at,
   listings: listings.map((l) => ({ platform: l.platform, want: l.want, status: l.status, url: l.url, error: l.error, attempts: l.attempts, updatedAt: l.updated_at })) });
@@ -228,10 +229,10 @@ export function mountAuto(app: Express, db: DB, g: Guards) {
     const media = req.body?.media !== undefined ? j(ownMedia(T(req), req.body.media)) : existing?.media ?? '[]';
     const vid = existing?.id ?? id();
     tx(db, () => {
-      if (existing) db.prepare(`UPDATE vehicles SET plate=?, brand=?, model=?, version=?, year=?, price_cents=?, km=?, color=?, fuel=?, transmission=?, features=?, description=?, status=?, media=?, updated_at=?, sold_at=? WHERE id=?`)
-        .run(f.plate, f.brand, f.model, f.version, f.year, f.price_cents, f.km, f.color, f.fuel, f.transmission, f.features, f.description, status, media, now(), status === 'vendido' ? existing.sold_at ?? now() : null, vid);
-      else db.prepare(`INSERT INTO vehicles (id, tenant_id, plate, brand, model, version, year, price_cents, km, color, fuel, transmission, features, description, status, media, source, created_at, updated_at, sold_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
-        .run(vid, T(req), f.plate, f.brand, f.model, f.version, f.year, f.price_cents, f.km, f.color, f.fuel, f.transmission, f.features, f.description, status, media, 'manual', now(), now(), status === 'vendido' ? now() : null);
+      if (existing) db.prepare(`UPDATE vehicles SET category=?, plate=?, brand=?, model=?, version=?, year=?, price_cents=?, km=?, color=?, fuel=?, transmission=?, features=?, description=?, status=?, media=?, updated_at=?, sold_at=? WHERE id=?`)
+        .run(f.category, f.plate, f.brand, f.model, f.version, f.year, f.price_cents, f.km, f.color, f.fuel, f.transmission, f.features, f.description, status, media, now(), status === 'vendido' ? existing.sold_at ?? now() : null, vid);
+      else db.prepare(`INSERT INTO vehicles (id, tenant_id, category, plate, brand, model, version, year, price_cents, km, color, fuel, transmission, features, description, status, media, source, created_at, updated_at, sold_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+        .run(vid, T(req), f.category, f.plate, f.brand, f.model, f.version, f.year, f.price_cents, f.km, f.color, f.fuel, f.transmission, f.features, f.description, status, media, 'manual', now(), now(), status === 'vendido' ? now() : null);
       const v = db.prepare('SELECT * FROM vehicles WHERE id = ?').get(vid);
       tagMedia(db, T(req), v);
       syncListings(db, T(req), vid);
@@ -272,10 +273,10 @@ export function mountAuto(app: Express, db: DB, g: Guards) {
         const f = vehicleFromInput({ ...o, brand: o.brand || str(o.model).split(' ')[0] });
         if (!f.model) { ignorados++; continue; }
         const ex = f.plate ? db.prepare('SELECT * FROM vehicles WHERE tenant_id = ? AND plate = ?').get(T(req), f.plate) as any : null;
-        if (ex) { db.prepare('UPDATE vehicles SET brand=?, model=?, version=COALESCE(?, version), year=COALESCE(?, year), price_cents=COALESCE(?, price_cents), km=COALESCE(?, km), color=COALESCE(?, color), updated_at=? WHERE id=?').run(f.brand, f.model, f.version, f.year, f.price_cents, f.km, f.color, now(), ex.id); atualizados++; syncListings(db, T(req), ex.id); continue; }
+        if (ex) { db.prepare('UPDATE vehicles SET category=COALESCE(?, category), brand=?, model=?, version=COALESCE(?, version), year=COALESCE(?, year), price_cents=COALESCE(?, price_cents), km=COALESCE(?, km), color=COALESCE(?, color), updated_at=? WHERE id=?').run(f.category, f.brand, f.model, f.version, f.year, f.price_cents, f.km, f.color, now(), ex.id); atualizados++; syncListings(db, T(req), ex.id); continue; }
         const vid = id();
-        db.prepare(`INSERT INTO vehicles (id, tenant_id, plate, brand, model, version, year, price_cents, km, color, fuel, transmission, features, description, status, source, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
-          .run(vid, T(req), f.plate, f.brand, f.model, f.version, f.year, f.price_cents, f.km, f.color, f.fuel, f.transmission, f.features, f.description, 'disponivel', 'importado', now(), now());
+        db.prepare(`INSERT INTO vehicles (id, tenant_id, category, plate, brand, model, version, year, price_cents, km, color, fuel, transmission, features, description, status, source, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+          .run(vid, T(req), f.category, f.plate, f.brand, f.model, f.version, f.year, f.price_cents, f.km, f.color, f.fuel, f.transmission, f.features, f.description, 'disponivel', 'importado', now(), now());
         syncListings(db, T(req), vid); novos++;
       }
     });
@@ -449,8 +450,9 @@ export function mountAuto(app: Express, db: DB, g: Guards) {
     if (!t || String(req.params.token) !== feedToken(db, t)) return res.status(404).end();
     const base = `${req.protocol}://${req.get('host')}`;
     const items = (db.prepare("SELECT * FROM vehicles WHERE tenant_id = ? AND status = 'disponivel'").all(t) as any[]).map((v) => ({ id: v.id, placa_final: v.plate ? v.plate.slice(-1) : null,
-      marca: v.brand, modelo: v.model, versao: v.version, ano: v.year, preco: v.price_cents ? v.price_cents / 100 : null, km: v.km, cor: v.color, combustivel: v.fuel, cambio: v.transmission,
+      marca: v.brand, modelo: v.model, versao: v.version, carroceria: v.category, ano: v.year, preco: v.price_cents ? v.price_cents / 100 : null, km: v.km, cor: v.color, combustivel: v.fuel, cambio: v.transmission,
       opcionais: pj(v.features, []), descricao: v.description, fotos: pj<string[]>(v.media, []).map((_, i) => `${base}/loja/foto/${v.id}/${i}`), link: `${base}/loja/carro/${v.id}`, atualizado: new Date(v.updated_at).toISOString() }));
+    res.set('Access-Control-Allow-Origin', '*'); // o site da loja (outro domínio) lê o estoque ao vivo
     if (req.params.ext === 'json') return res.json({ loja: store(t)?.name, gerado: new Date().toISOString(), veiculos: items });
     const x = (k: string, v: unknown) => `<${k}>${esc(v ?? '')}</${k}>`;
     res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?><estoque>${items.map((i) => `<veiculo>${x('id', i.id)}${x('marca', i.marca)}${x('modelo', i.modelo)}${x('versao', i.versao)}${x('ano', i.ano)}${x('preco', i.preco)}${x('km', i.km)}${x('cor', i.cor)}${x('combustivel', i.combustivel)}${x('cambio', i.cambio)}${x('descricao', i.descricao)}<opcionais>${(i.opcionais as string[]).map((o) => x('opcional', o)).join('')}</opcionais><fotos>${i.fotos.map((f) => x('foto', f)).join('')}</fotos>${x('link', i.link)}${x('atualizado', i.atualizado)}</veiculo>`).join('')}</estoque>`);
