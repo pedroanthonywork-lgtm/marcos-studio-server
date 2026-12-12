@@ -46,7 +46,7 @@ async function readFeed(feedUrl: string) {
 export async function syncStock(db: DB, tenantId: string, feedUrl?: string) {
   let feed: any;
   if (feedUrl) feed = await readFeed(feedUrl);
-  else if (!stockConfigured()) throw new Error('Esta loja não tem site de estoque: cadastre as fotos dos carros na Biblioteca.');
+  else if (!stockConfigured()) throw new Error('Esta loja não tem site de estoque: cadastre as fotos dos aparelhos na Biblioteca.');
   else if (!WEBLOJA()) feed = await readFeed(FEED());
   else {
     try { feed = await readWebloja(); }

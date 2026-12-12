@@ -75,19 +75,22 @@ export function localDesign(inp: DesignInput): Design {
   const comps: (typeof COMPOSITIONS)[number][] = inp.photos >= 3 ? [...COMPOSITIONS] : COMPOSITIONS.filter((c) => c !== 'mosaico' && c !== 'polaroid' || inp.photos >= 2);
   // Opção (tech): produto em destaque sai com mais frequência
   const comp = inp.slide === 'cta' ? 'cta' : inp.slide === 'info' ? 'info' : R() < 0.35 ? 'produto3d' : one(comps);
-  // palavra gigante sempre cabe na largura (Inter 900 ≈ 0,62 em por letra)
-  const fit = (word: string, want: number, width = W + 40) => Math.min(want, width / Math.max(1, word.length * 0.62));
+  // palavra gigante sempre cabe na largura (Unbounded 900 ≈ 0,95 em por letra; Design.tsx ainda mede e encolhe)
+  const fit = (word: string, want: number, width = W + 40) => Math.min(want, width / Math.max(1, word.length * 0.95));
   const textBlock = (x: number, y: number, w: number, align: 'left' | 'center' | 'right', size: number, plate = false) => {
     // o bloco inteiro (chamada, título, apoio, preço) termina acima da área segura de baixo; se subir sobre a foto, ganha placa escura
     // nomes longos de produto (ex.: Volkswagen T-Cross 200 TSI Highline) diminuem para caber em até 2 linhas
     if (inp.headline.length > 16) size = size * Math.max(0.5, 16 / inp.headline.length) * 1.25;
-    const est = (kicker ? 50 : 0) + size * 0.98 + (head2 ? size * 1.12 : 0) + (inp.subline ? 82 : 0) + (inp.price ? 170 : 0);
+    // linhas estimadas (Unbounded caixa alta ≈ 0,95 em por letra; serifa ≈ 0,5): título que quebra empurra o resto para baixo
+    const ln = (t: string, sz: number, k: number) => Math.max(1, Math.ceil(t.length * sz * k / w));
+    const n1 = ln(head1, size, 0.95), n2 = head2 ? ln(head2, size * 1.1, emph === 'sans' ? 0.95 : 0.55) : 0;
+    const est = (kicker ? 50 : 0) + size * 0.98 * n1 + (head2 ? size * 1.12 * n2 : 0) + (inp.subline ? 82 : 0) + (inp.price ? 170 : 0);
     if (y + est > H - bot) { y = H - bot - est; plate = true; }
     let yy = y;
     if (kicker) { L.push({ t: 'text', text: kicker, x, y: yy, w, size: 26, font: 'sans', weight: 700, color: accent, align, upper: true, tracking: 0.32, enter: 'fade', delay: 6, plate }); yy += 50; }
     L.push({ t: 'text', text: head1, x, y: yy, w, size, font: 'sans', weight: 800, color: ink, align, tracking: -0.045, enter: anim(), delay: 10, plate });
-    yy += size * 0.98;
-    if (head2) { L.push({ t: 'text', text: head2, x, y: yy, w, size: size * r(0.95, 1.15), font: emph, weight: 500, color: accent, align, gradient: emph === 'serif', enter: anim(), delay: 16, plate }); yy += size * 1.12; }
+    yy += size * 0.98 * n1;
+    if (head2) { L.push({ t: 'text', text: head2, x, y: yy, w, size: size * r(0.95, 1.15), font: emph, weight: 500, color: accent, align, gradient: emph === 'serif', enter: anim(), delay: 16, plate }); yy += size * 1.12 * n2; }
     if (inp.subline) { L.push({ t: 'text', text: inp.subline, x, y: yy + 12, w, size: 36, font: 'sans', weight: 400, color: ink, align, enter: 'fade', delay: 24, plate }); yy += 70; }
     if (inp.price) L.push({ t: 'price', text: inp.price, x: align === 'center' ? x + w / 2 - 180 : align === 'right' ? x + w - 380 : x, y: yy + 26, scale: r(0.9, 1.15), style: one(['pill', 'tag', 'burst'] as const), enter: 'pop', delay: 30 });
     return yy;

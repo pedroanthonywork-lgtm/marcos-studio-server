@@ -16,7 +16,7 @@ import { defaultCarousel, defaultReel, defaultStory, type MediaRef, type Params,
 import { authorizeUrl, handleCallback, igConfigured, igConfig, publish, log as igLog, mediaInsights, acceptCollab, searchAudio, verifySignature, handleWebhook, dmConversations, dmMessages, dmSend } from './instagram.ts';
 import { startStrategy, latestStrategies, suggestReply } from './strategy.ts';
 import { randomToken, sha256 } from './security.ts';
-import { syncStock } from './stock.ts';
+import { syncStock, stockConfigured } from './stock.ts';
 import { analyze, applySuggestion, getSettings, saveSettings } from './metrics.ts';
 
 export const ENGINE_OPS = ['render.story', 'render.carousel', 'render.reel', 'render.template', 'analyze.video'] as const;
@@ -159,6 +159,7 @@ export function createApp(db: DB) {
   }));
   /** Sincroniza agora o estoque do site da loja (o servidor também faz sozinho a cada 5 min: server/stock.ts). */
   app.post('/api/estoque/importar', owner, ah(async (req, res) => {
+    if (!stockConfigured()) return res.status(400).json({ error: 'Esta loja não tem site de estoque: cadastre as fotos dos aparelhos na Biblioteca.' });
     const r = await syncStock(db, req.me!.tenant_id);
     audit(db, req.me!.tenant_id, req.me!.id, 'estoque.importado', r);
     res.json(r);
