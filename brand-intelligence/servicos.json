@@ -1,0 +1,346 @@
+{
+ "fonte": "Instagram @opcaogames, Google Meu Negócio e site da P7 (og-dados.js), 10–12/12/2026. A loja não publica preços: valores e disponibilidade só pelo WhatsApp.",
+ "contatos": [
+  {
+   "tipo": "WhatsApp",
+   "numero": "(34) 99908-1121"
+  }
+ ],
+ "horario": "Seg a sex 8h às 19h · sábado 8h às 13h · domingo fechado",
+ "endereco": "R. José Alves Franco, 294 - Nossa Sra. de Fátima, São Gotardo - MG",
+ "envio": "Enviamos para todo o Brasil (bio do Instagram). Prazo e frete: pelo WhatsApp.",
+ "prova": "+ de 1600 iPhones vendidos (bio do Instagram)",
+ "google": {
+  "nota": 5,
+  "total": 1
+ },
+ "departamentos": [
+  {
+   "nome": "iPhone e iPad",
+   "texto": "Mais de 1.600 iPhones vendidos. Linha Pro, iPhone 16, 15 e iPad: escolha o modelo e a cor e a loja confirma o que tem.",
+   "linhas": [
+    "iPhone 17 e 17 Pro (Pergunte cores e armazenamento)",
+    "iPhone 16 e 16 Pro (Várias cores)",
+    "iPhone 15 e 15 Pro (USB-C e Dynamic Island)",
+    "iPhone 13 e 14 (Para entrar no iPhone)",
+    "iPad (Para estudo, desenho e trabalho)",
+    "Fones e acessórios para iPhone (Cabos, fontes e capas)"
+   ]
+  },
+  {
+   "nome": "Xiaomi e Realme",
+   "texto": "Celulares Xiaomi e Realme para quem quer bateria, tela grande e custo-benefício.",
+   "linhas": [
+    "Xiaomi e Redmi (Destaque no Instagram da loja)",
+    "Poco (Desempenho para jogos)",
+    "Realme (Linha C e Note)",
+    "Capas e películas para Android (Diga o modelo)"
+   ]
+  },
+  {
+   "nome": "Capas e películas",
+   "texto": "O paraíso das capinhas: silicone em várias cores para iPhone e películas para proteger a tela.",
+   "linhas": [
+    "Capas de silicone (Várias cores, para iPhone)",
+    "Capas transparentes e anti-impacto (Proteção nas quinas)",
+    "Películas de vidro (Para a tela não trincar)",
+    "Película de privacidade (Só você vê a tela)",
+    "Protetor de câmera (Lentes sem risco)",
+    "Capas para Android (Xiaomi, Realme, Samsung e outros)"
+   ]
+  },
+  {
+   "nome": "Som e fones",
+   "texto": "Caixas de som Bluetooth, fones sem fio e a linha JBL que a loja trabalha.",
+   "linhas": [
+    "JBL (Destaque no Instagram da loja)",
+    "Caixas de som Bluetooth (Pequenas e grandes)",
+    "Fones sem fio (Com estojo de carga)",
+    "Fones com fio (P2 e USB-C)"
+   ]
+  },
+  {
+   "nome": "Carregadores e cabos",
+   "texto": "Carregador indutivo, fontes, cabos e tudo para o seu celular não ficar sem bateria.",
+   "linhas": [
+    "Carregador indutivo (Sem fio, 20 W)",
+    "Fontes USB-C (Carregamento rápido)",
+    "Cabos USB-C e Lightning (Vários tamanhos)",
+    "Carregador veicular (Para o carro)",
+    "Power bank (Bateria extra no bolso)"
+   ]
+  },
+  {
+   "nome": "Games e eletrônicos",
+   "texto": "Eletrônicos em geral: acessórios para jogar, relógios, suportes e mais. Pergunte pelo que você procura.",
+   "linhas": [
+    "Acessórios para jogar (Controles e gatilhos para celular)",
+    "Smartwatch (Relógios inteligentes)",
+    "Suportes (Mesa, carro e tripé)",
+    "Cartão de memória e pen drive (Mais espaço)",
+    "Eletrônicos em geral (Pergunte pelo que você procura)"
+   ]
+  },
+  {
+   "nome": "Assistência técnica",
+   "texto": "Celular quebrou, a bateria não segura ou parou de carregar? A assistência da loja avalia e passa o orçamento.",
+   "linhas": []
+  }
+ ],
+ "produtosPublicados": [
+  {
+   "nome": "iPhone 16",
+   "marca": "Apple",
+   "cores": [
+    "verde",
+    "azul",
+    "preto",
+    "branco",
+    "rosa"
+   ],
+   "texto": "O iPhone 16 nas cores que a loja publicou: verde-acinzentado, azul-ultramarino, preto, branco e rosa. Pergunte o armazenamento disponível."
+  },
+  {
+   "nome": "iPhone 15",
+   "marca": "Apple",
+   "cores": [
+    "rosa",
+    "verde",
+    "preto",
+    "azul"
+   ],
+   "texto": "Tela de 6,1 polegadas, Dynamic Island e conector USB-C. Na foto da loja: rosa, verde e preto."
+  },
+  {
+   "nome": "iPhone linha Pro · titânio",
+   "marca": "Apple",
+   "cores": [
+    "azul",
+    "preto",
+    "cinza"
+   ],
+   "texto": "Três câmeras, acabamento em titânio e tela com 120 Hz. Na vitrine da loja: titânio azul, preto e natural. Confirme modelo e geração no atendimento."
+  },
+  {
+   "nome": "iPhones na vitrine · linha Pro",
+   "marca": "Apple",
+   "cores": [
+    "roxo",
+    "preto",
+    "cinza"
+   ],
+   "texto": "“O negócio agora é iPhone novo”: a vitrine da loja com iPhones da linha Pro, inclusive o roxo-profundo. Pergunte quais estão disponíveis hoje."
+  },
+  {
+   "nome": "iPad azul",
+   "marca": "Apple",
+   "cores": [
+    "azul"
+   ],
+   "texto": "“Aquele kit dos sonhos de respeito”: iPad azul com iPhone Pro titânio azul, como a loja mostrou. Pergunte a geração e o armazenamento."
+  },
+  {
+   "nome": "Realme C85 5G",
+   "marca": "Realme",
+   "cores": [
+    "azul"
+   ],
+   "texto": "O vídeo da loja mostra o Realme C85 5G encarando água, café e refrigerante: a marca divulga resistência a 36 tipos de líquidos."
+  },
+  {
+   "nome": "Capas de silicone para iPhone",
+   "marca": "Silicone Case",
+   "cores": [
+    "vermelho",
+    "rosa",
+    "roxo",
+    "azul",
+    "dourado"
+   ],
+   "texto": "“POV: quando você descobre o paraíso das capinhas”. Capas de silicone com interior macio para iPhone 15, 16 e 17, em várias cores."
+  },
+  {
+   "nome": "Fone Bluetooth Gold Plus",
+   "marca": "α' Gold Plus",
+   "cores": [
+    "branco"
+   ],
+   "texto": "Fone sem fio com estojo de carga e cordão. Na embalagem: som de alta qualidade, resistente ao suor e bateria de longa duração."
+  },
+  {
+   "nome": "Fone inPods 12",
+   "marca": "inPods",
+   "cores": [
+    "preto",
+    "branco",
+    "azul"
+   ],
+   "texto": "Fone True Wireless com Bluetooth 5.3, estojo com bateria e toque inteligente. Cores na caixa: preto, branco e azul."
+  },
+  {
+   "nome": "Caixa de som Imenso X05 · 20 W",
+   "marca": "Imenso",
+   "cores": [
+    "vermelho"
+   ],
+   "texto": "Caixa de som sem fio de 20 W com graves reforçados (Bass), no formato cilíndrico com alça."
+  },
+  {
+   "nome": "Carregador indutivo de liga de zinco · 20 W",
+   "marca": "H'Maston",
+   "cores": [
+    "preto"
+   ],
+   "texto": "Carregador sem fio: é só apoiar o celular compatível. Na embalagem: 20 W máx., liga de zinco, compatível com diversos dispositivos."
+  }
+ ],
+ "assistencia": {
+  "texto": "A assistência avalia e passa o orçamento; prazo e valor só depois da avaliação.",
+  "reparos": [
+   "Tela quebrada ou manchada — Troca de tela e touch",
+   "Bateria não segura — Troca de bateria",
+   "Não carrega — Conector de carga e cabo",
+   "Câmera com defeito — Câmera traseira e frontal",
+   "Sem som ou microfone ruim — Alto-falante e microfone",
+   "Caiu na água — Avaliação e limpeza",
+   "Vidro traseiro quebrado — Tampa traseira",
+   "Lento ou travando — Sistema e backup"
+  ]
+ },
+ "iphones": [
+  {
+   "modelo": "iPhone 11",
+   "ano": 2019,
+   "tela": "6.1\"",
+   "chip": "A13 Bionic",
+   "cameras": "12 MP + ultra-angular 12 MP",
+   "conector": "Lightning"
+  },
+  {
+   "modelo": "iPhone 12",
+   "ano": 2020,
+   "tela": "6.1\"",
+   "chip": "A14 Bionic",
+   "cameras": "12 MP + ultra-angular 12 MP",
+   "conector": "Lightning"
+  },
+  {
+   "modelo": "iPhone 13",
+   "ano": 2021,
+   "tela": "6.1\"",
+   "chip": "A15 Bionic",
+   "cameras": "12 MP + ultra-angular 12 MP",
+   "conector": "Lightning"
+  },
+  {
+   "modelo": "iPhone 14",
+   "ano": 2022,
+   "tela": "6.1\"",
+   "chip": "A15 Bionic",
+   "cameras": "12 MP + ultra-angular 12 MP",
+   "conector": "Lightning"
+  },
+  {
+   "modelo": "iPhone 14 Pro",
+   "ano": 2022,
+   "tela": "6.1\"",
+   "chip": "A16 Bionic",
+   "cameras": "48 MP + ultra-angular 12 MP + teleobjetiva 12 MP",
+   "conector": "Lightning"
+  },
+  {
+   "modelo": "iPhone 15",
+   "ano": 2023,
+   "tela": "6.1\"",
+   "chip": "A16 Bionic",
+   "cameras": "48 MP + ultra-angular 12 MP",
+   "conector": "USB-C"
+  },
+  {
+   "modelo": "iPhone 15 Pro",
+   "ano": 2023,
+   "tela": "6.1\"",
+   "chip": "A17 Pro",
+   "cameras": "48 MP + ultra-angular 12 MP + teleobjetiva 12 MP",
+   "conector": "USB-C"
+  },
+  {
+   "modelo": "iPhone 15 Pro Max",
+   "ano": 2023,
+   "tela": "6.7\"",
+   "chip": "A17 Pro",
+   "cameras": "48 MP + ultra-angular 12 MP + teleobjetiva 12 MP",
+   "conector": "USB-C"
+  },
+  {
+   "modelo": "iPhone 16",
+   "ano": 2024,
+   "tela": "6.1\"",
+   "chip": "A18",
+   "cameras": "48 MP + ultra-angular 12 MP",
+   "conector": "USB-C"
+  },
+  {
+   "modelo": "iPhone 16 Pro",
+   "ano": 2024,
+   "tela": "6.3\"",
+   "chip": "A18 Pro",
+   "cameras": "48 MP + ultra-angular 48 MP + teleobjetiva 12 MP",
+   "conector": "USB-C"
+  },
+  {
+   "modelo": "iPhone 16 Pro Max",
+   "ano": 2024,
+   "tela": "6.9\"",
+   "chip": "A18 Pro",
+   "cameras": "48 MP + ultra-angular 48 MP + teleobjetiva 12 MP",
+   "conector": "USB-C"
+  },
+  {
+   "modelo": "iPhone 17",
+   "ano": 2025,
+   "tela": "6.3\"",
+   "chip": "A19",
+   "cameras": "48 MP + ultra-angular 48 MP",
+   "conector": "USB-C"
+  },
+  {
+   "modelo": "iPhone 17 Pro",
+   "ano": 2025,
+   "tela": "6.3\"",
+   "chip": "A19 Pro",
+   "cameras": "48 MP + ultra-angular 48 MP + teleobjetiva 48 MP",
+   "conector": "USB-C"
+  },
+  {
+   "modelo": "iPhone 17 Pro Max",
+   "ano": 2025,
+   "tela": "6.9\"",
+   "chip": "A19 Pro",
+   "cameras": "48 MP + ultra-angular 48 MP + teleobjetiva 48 MP",
+   "conector": "USB-C"
+  }
+ ],
+ "faq": [
+  {
+   "p": "Qual o preço?",
+   "r": "A loja passa o valor e as condições pelo WhatsApp (34) 99908-1121."
+  },
+  {
+   "p": "Tem iPhone seminovo?",
+   "r": "Pergunte no WhatsApp: a loja confirma os modelos disponíveis."
+  },
+  {
+   "p": "Vocês enviam?",
+   "r": "Sim, a Opção Games envia para todo o Brasil."
+  },
+  {
+   "p": "Fazem conserto?",
+   "r": "Sim, assistência técnica: a loja avalia o aparelho e passa o orçamento."
+  },
+  {
+   "p": "Onde fica?",
+   "r": "R. José Alves Franco, 294 - Nossa Sra. de Fátima, São Gotardo - MG."
+  }
+ ]
+}

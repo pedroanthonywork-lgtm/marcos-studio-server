@@ -1,0 +1,13 @@
+{
+  "version": "1.0.0",
+  "brand": { "name": "Opção Games", "fullName": "Opção Games Eletrônicos & Acessórios", "taglinesObserved": [{ "text": "+ de 1600 iPhones vendidos" }, { "text": "Enviamos para todo o Brasil" }, { "text": "Aquele kit dos sonhos de respeito" }, { "text": "POV: quando você descobre o paraíso das capinhas" }, { "text": "Mande para aquela pessoa que vai te dar esse presente" }, { "text": "O negócio agora é iPhone novo" }], "values": ["iPhone novo e seminovo de confiança", "variedade de cores", "atendimento próximo", "envio para todo o Brasil", "assistência técnica"] },
+  "identidadeSite": {
+    "status": "logo enviada pelo dono da P7 (12/12/2026), Instagram @opcaogames (bio, destaques, posts e Reels) e Google Meu Negócio, lidos em 10–12/12/2026",
+    "palette": { "bg": "#050506", "fg": "#FFFFFF", "ember": "#C9CED6", "filament": "#EEF1F5", "glow": "#8FA3BF", "dark": "#16181C" },
+    "typography": { "display": { "family": "Unbounded", "use": "títulos largos 700-900, como OPÇÃO GAMES no logo" }, "accent": { "family": "DM Serif Display", "use": "frases 'POV:' e destaques, como o texto dos Reels da loja" }, "body": { "family": "Montserrat", "use": "texto e chamadas" } },
+    "material": "Preto absoluto com prata cromada, metal escovado e reflexos de luz branca, como a maçã e o anel do logo. Posts com iPhones em leque na mão (luva preta) sobre fundo claro, vitrine da loja, kits (iPad + iPhone), capinhas coloridas e textos 'POV:' em serifa branca.",
+    "appliedTo": ["interface do Studio", "templates sem IA (artes, vídeo de produto, fala)", "Reels e Stories livres"], "pendingFor": []
+  },
+  "identidadeOriginal": { "logo": { "description": "Maçã cromada em relevo dentro de anel prateado brilhante, OPÇÃO GAMES em metal escovado e 'ELETRÔNICOS & ACESSÓRIOS' abaixo, sobre preto." } },
+  "evolucaoPremium": { "palette": {}, "status": "não se aplica" }
+}

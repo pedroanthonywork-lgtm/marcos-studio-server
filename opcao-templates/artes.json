@@ -1,0 +1,87 @@
+{
+  "loja": "Opção Games",
+  "observado": "Posts da Opção (Instagram @opcaogames, 2025–2026): iPhones de várias cores abertos em leque numa mão de luva preta sobre fundo claro; vitrine da loja com iPhones e capinhas; 'Aquele kit dos sonhos de respeito' (iPad + iPhone); 'POV: quando você descobre o paraíso das capinhas' em serifa branca sobre a foto; 'Ela cansou de ganhar flores...' com iPhone de presente; destaques iPhone, Clientes, Reparos, Realme, Xiaomi, JBL; '+ de 1600 iPhones vendidos' e 'Enviamos para todo o Brasil' na bio. Logo: maçã cromada dentro de anel prateado, fundo preto.",
+  "modelos": {
+    "leque": {
+      "nome": "Leque de cores", "desc": "Foto dos aparelhos abertos em leque: modelo grande em cromado, as cores disponíveis em etiquetas e o WhatsApp.", "html": "arte_leque.html", "fotos": [1, 1], "nomeia": "modelo",
+      "campos": [
+        { "k": "modelo", "label": "Modelo", "obrigatorio": true, "max": 24, "exemplo": "iPhone 16" },
+        { "k": "chamada", "label": "Linha pequena de cima", "max": 24, "padrao": "CHEGOU NA OPÇÃO", "exemplo": "CHEGOU NA OPÇÃO" },
+        { "k": "frase", "label": "Frase", "max": 40, "exemplo": "Escolha a sua cor" },
+        { "k": "cores", "label": "Cores (separe por vírgula)", "max": 90, "exemplo": "Preto, Branco, Rosa, Verde, Ultramarino" },
+        { "k": "cta", "label": "Chamada do WhatsApp", "max": 30, "exemplo": "GARANTA O SEU" }
+      ]
+    },
+    "pov": {
+      "nome": "POV", "desc": "Frase 'POV:' em serifa branca no topo da foto, como os posts da Opção, com o selo e o @ embaixo.", "html": "arte_pov.html", "fotos": [1, 1], "nomeia": "texto",
+      "campos": [
+        { "k": "texto", "label": "Frase do POV", "obrigatorio": true, "max": 90, "exemplo": "quando você descobre o paraíso das capinhas" },
+        { "k": "rodape", "label": "Linha acima do @", "max": 34, "exemplo": "OPÇÃO GAMES · SÃO GOTARDO" }
+      ]
+    },
+    "cliente": {
+      "nome": "Cliente Opção", "desc": "Foto do cliente com o aparelho novo: nome em serifa, o produto e a prova '+ de 1600 iPhones vendidos'.", "html": "arte_cliente.html", "fotos": [1, 1], "nomeia": "nome",
+      "campos": [
+        { "k": "nome", "label": "Nome do cliente", "max": 40, "exemplo": "Ana Clara" },
+        { "k": "produto", "label": "Aparelho", "max": 30, "exemplo": "iPhone 15 Pro Max" },
+        { "k": "chamada", "label": "Etiqueta de cima", "max": 30, "padrao": "MAIS UM CLIENTE OPÇÃO", "exemplo": "MAIS UM CLIENTE OPÇÃO" },
+        { "k": "frase", "label": "Frase", "max": 70, "exemplo": "Obrigado pela confiança e aproveite o seu iPhone novo!" },
+        { "k": "prova", "label": "Prova social", "max": 34, "padrao": "+ de 1600 iPhones vendidos", "exemplo": "+ de 1600 iPhones vendidos" }
+      ]
+    },
+    "kit": {
+      "nome": "Kit dos sonhos", "desc": "1 a 3 fotos do kit (iPhone, iPad, fone, capinha) em cartões, título cromado e a lista do que vem no kit.", "html": "arte_kit.html", "fotos": [1, 3], "nomeia": "titulo",
+      "campos": [
+        { "k": "titulo", "label": "Título", "max": 30, "padrao": "Aquele kit dos sonhos", "exemplo": "Aquele kit dos sonhos" },
+        { "k": "destaque", "label": "Frase em serifa", "max": 24, "padrao": "de respeito", "exemplo": "de respeito" },
+        { "k": "i1", "label": "Item 1", "max": 30, "exemplo": "iPhone 15" },
+        { "k": "i2", "label": "Item 2", "max": 30, "exemplo": "iPad 10ª geração" },
+        { "k": "i3", "label": "Item 3", "max": 30, "exemplo": "Capinha + película" },
+        { "k": "i4", "label": "Item 4", "max": 30 },
+        { "k": "cta", "label": "Chamada do WhatsApp", "max": 30, "exemplo": "MONTE O SEU KIT" }
+      ]
+    },
+    "presente": {
+      "nome": "Presente", "desc": "Foto do presente com frase em serifa e o fecho em cromado, como o post 'Ela cansou de ganhar flores'.", "html": "arte_presente.html", "fotos": [1, 1], "nomeia": "linha2",
+      "campos": [
+        { "k": "linha1", "label": "Frase de cima", "obrigatorio": true, "max": 60, "exemplo": "Ela cansou de ganhar flores..." },
+        { "k": "linha2", "label": "Fecho em destaque", "max": 30, "exemplo": "Agora é iPhone" },
+        { "k": "cta", "label": "Linha de baixo", "max": 80, "padrao": "Mande para aquela pessoa que vai te dar esse presente", "exemplo": "Mande para aquela pessoa que vai te dar esse presente" }
+      ]
+    },
+    "reparo": {
+      "nome": "Assistência técnica", "desc": "Serviço da assistência (troca de tela, bateria, conector) com a foto do conserto e 3 pontos de confiança. Orçamento só pelo WhatsApp.", "html": "arte_reparo.html", "fotos": [0, 1], "nomeia": "servico",
+      "campos": [
+        { "k": "servico", "label": "Serviço", "obrigatorio": true, "max": 22, "exemplo": "Troca de tela" },
+        { "k": "chamada", "label": "Linha pequena de cima", "max": 30, "padrao": "ASSISTÊNCIA TÉCNICA", "exemplo": "ASSISTÊNCIA TÉCNICA" },
+        { "k": "aparelho", "label": "Aparelhos", "max": 34, "exemplo": "iPhone, Samsung, Xiaomi" },
+        { "k": "l1", "label": "Ponto 1", "max": 34, "exemplo": "Orçamento sem compromisso" },
+        { "k": "l2", "label": "Ponto 2", "max": 34, "exemplo": "Peças de qualidade" },
+        { "k": "l3", "label": "Ponto 3", "max": 34, "exemplo": "Técnico experiente" },
+        { "k": "cta", "label": "Chamada do WhatsApp", "max": 30, "exemplo": "ORÇAMENTO NO WHATSAPP" }
+      ]
+    },
+    "envio": {
+      "nome": "Envio para todo o Brasil", "desc": "Rota de São Gotardo até a cidade do cliente, o produto enviado e o WhatsApp. Foto da caixa ou do pacote é opcional.", "html": "arte_envio.html", "fotos": [0, 1], "nomeia": "destino",
+      "campos": [
+        { "k": "titulo", "label": "Título", "max": 34, "padrao": "Enviamos para todo o Brasil", "exemplo": "Enviamos para todo o Brasil" },
+        { "k": "destaque", "label": "Frase em serifa", "max": 30, "exemplo": "Mais um pedido a caminho" },
+        { "k": "destino", "label": "Cidade de destino", "max": 30, "exemplo": "Uberlândia - MG" },
+        { "k": "produto", "label": "Produto enviado", "max": 34, "exemplo": "iPhone 14 Pro" },
+        { "k": "cta", "label": "Chamada do WhatsApp", "max": 30, "exemplo": "PEÇA O SEU" }
+      ]
+    },
+    "ficha": {
+      "nome": "Ficha do aparelho", "desc": "Foto do aparelho (de preferência recortada) num palco escuro com luz, etiqueta Novo/Seminovo e até 4 especificações. Sem preço: cores e valores no WhatsApp.", "html": "arte_ficha.html", "fotos": [1, 1], "nomeia": "modelo",
+      "campos": [
+        { "k": "modelo", "label": "Modelo", "obrigatorio": true, "max": 24, "exemplo": "iPhone 15 Pro" },
+        { "k": "etiqueta", "label": "Etiqueta", "max": 20, "exemplo": "Seminovo" },
+        { "k": "s1", "label": "Especificação 1 (rótulo: valor)", "max": 30, "exemplo": "Tela: 6,1\" Super Retina" },
+        { "k": "s2", "label": "Especificação 2", "max": 30, "exemplo": "Chip: A17 Pro" },
+        { "k": "s3", "label": "Especificação 3", "max": 30, "exemplo": "Câmera: 48 MP" },
+        { "k": "s4", "label": "Especificação 4", "max": 30, "exemplo": "Armazenamento: 128 GB" },
+        { "k": "cta", "label": "Chamada do WhatsApp", "max": 30, "exemplo": "CORES E VALORES NO WHATSAPP" }
+      ]
+    }
+  }
+}
