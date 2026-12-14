@@ -6,9 +6,9 @@ export type Tok = 'bg' | 'ink' | 'cone' | 'ember' | 'filament' | 'white' | 'blac
 export type Anim = 'none' | 'fade' | 'rise' | 'slide-l' | 'slide-r' | 'zoom' | 'wipe' | 'pop';
 export type Layer =
   | { t: 'photo'; i: number; x: number; y: number; w: number; h: number; r?: number; rot?: number; focusY?: number; frame?: 'none' | 'thin' | 'led' | 'polaroid'; enter?: Anim; delay?: number }
-  | { t: 'text'; text: string; x: number; y: number; w: number; size: number; font: 'sans' | 'serif' | 'script'; weight?: number; color: Tok; align?: 'left' | 'center' | 'right'; rot?: number; upper?: boolean; tracking?: number; plate?: boolean; gradient?: boolean; enter?: Anim; delay?: number }
+  | { t: 'text'; text: string; x: number; y: number; w: number; size: number; font: 'sans' | 'serif' | 'script'; weight?: number; color: Tok; align?: 'left' | 'center' | 'right'; rot?: number; upper?: boolean; tracking?: number; plate?: boolean; gradient?: boolean; enter?: Anim; delay?: number; blk?: number; eh?: number; lim?: number }
   | { t: 'shape'; kind: 'rect' | 'circle' | 'line' | 'glow' | 'ring' | 'stripe'; x: number; y: number; w: number; h: number; color: Tok; opacity?: number; r?: number; rot?: number; enter?: Anim; delay?: number }
-  | { t: 'price'; text: string; x: number; y: number; scale?: number; style: 'pill' | 'tag' | 'burst'; enter?: Anim; delay?: number }
+  | { t: 'price'; text: string; x: number; y: number; scale?: number; style: 'pill' | 'tag' | 'burst'; enter?: Anim; delay?: number; blk?: number; eh?: number; lim?: number }
   | { t: 'logo'; x: number; y: number; w: number; enter?: Anim; delay?: number }
   | { t: 'handles'; x: number; y: number; size?: number; align?: 'left' | 'center' | 'right'; color?: Tok };
 export type Design = { size: 'story' | 'feed'; name?: string; bg: { kind: 'solid' | 'gradient' | 'photo-blur'; a: Tok; b?: Tok; angle?: number; photo?: number }; layers: Layer[] };
@@ -34,10 +34,12 @@ export function sanitizeDesign(raw: any, ctx: { photos: number; prices: string[]
   const layers: Layer[] = [];
   for (const l of (Array.isArray(raw?.layers) ? raw.layers : []).slice(0, 28)) {
     const base = { x: clamp(l.x, -200, W, 0), y: clamp(l.y, -200, H, 0), enter: pick(l.enter, ANIMS, 'fade'), delay: clamp(l.delay, 0, 60, 0) };
+    // marcação do bloco de texto (o render mede a altura real e empurra o resto do bloco: remotion/Design.tsx › fluxo)
+    const blk = Number(l.blk) >= 1 ? { blk: Math.floor(clamp(l.blk, 1, 99, 1)), lim: clamp(l.lim, 0, H, H), ...(l.eh !== undefined ? { eh: clamp(l.eh, 0, H, 0) } : {}) } : {};
     if (l.t === 'photo' && ctx.photos > 0) layers.push({ ...base, t: 'photo', i: Math.floor(clamp(l.i, 0, ctx.photos - 1, 0)), w: clamp(l.w, 120, W + 200, W), h: clamp(l.h, 120, H + 200, H), r: clamp(l.r, 0, 600, 0), rot: clamp(l.rot, -12, 12, 0), focusY: clamp(l.focusY, 0, 1, 0.5), frame: pick(l.frame, ['none', 'thin', 'led', 'polaroid'] as const, 'none') });
-    else if (l.t === 'text' && txt(l.text)) layers.push({ ...base, t: 'text', text: txt(l.text), w: clamp(l.w, 120, W, W - 160), size: clamp(l.size, 18, 260, 60), font: pick(l.font, ['sans', 'serif', 'script'] as const, 'sans'), weight: clamp(l.weight, 300, 900, 800), color: pick(l.color, TOKS, 'white'), align: pick(l.align, ['left', 'center', 'right'] as const, 'left'), rot: clamp(l.rot, -90, 90, 0), upper: Boolean(l.upper), tracking: clamp(l.tracking, -0.08, 0.6, 0), plate: Boolean(l.plate), gradient: Boolean(l.gradient) });
+    else if (l.t === 'text' && txt(l.text)) layers.push({ ...base, t: 'text', text: txt(l.text), w: clamp(l.w, 120, W, W - 160), size: clamp(l.size, 18, 260, 60), font: pick(l.font, ['sans', 'serif', 'script'] as const, 'sans'), weight: clamp(l.weight, 300, 900, 800), color: pick(l.color, TOKS, 'white'), align: pick(l.align, ['left', 'center', 'right'] as const, 'left'), rot: clamp(l.rot, -90, 90, 0), upper: Boolean(l.upper), tracking: clamp(l.tracking, -0.08, 0.6, 0), plate: Boolean(l.plate), gradient: Boolean(l.gradient), ...blk });
     else if (l.t === 'shape') layers.push({ ...base, t: 'shape', kind: pick(l.kind, ['rect', 'circle', 'line', 'glow', 'ring', 'stripe'] as const, 'rect'), w: clamp(l.w, 2, W * 2, 100), h: clamp(l.h, 2, H * 2, 100), color: pick(l.color, TOKS, 'cone'), opacity: clamp(l.opacity, 0, 1, 1), r: clamp(l.r, 0, 999, 0), rot: clamp(l.rot, -90, 90, 0) });
-    else if (l.t === 'price') { const p = txt(l.text, 20); if (p && ctx.prices.includes(p)) layers.push({ ...base, t: 'price', text: p, scale: clamp(l.scale, 0.5, 2, 1), style: pick(l.style, ['pill', 'tag', 'burst'] as const, 'pill') }); } // preço só o informado
+    else if (l.t === 'price') { const p = txt(l.text, 20); if (p && ctx.prices.includes(p)) layers.push({ ...base, t: 'price', text: p, scale: clamp(l.scale, 0.5, 2, 1), style: pick(l.style, ['pill', 'tag', 'burst'] as const, 'pill'), ...blk }); } // preço só o informado
     else if (l.t === 'logo') layers.push({ ...base, t: 'logo', w: clamp(l.w, 120, 700, 240) });
     else if (l.t === 'handles') layers.push({ t: 'handles', x: base.x, y: base.y, size: clamp(l.size, 18, 40, 26), align: pick(l.align, ['left', 'center', 'right'] as const, 'left'), color: pick(l.color, TOKS, 'white') });
   }
@@ -77,6 +79,7 @@ export function localDesign(inp: DesignInput): Design {
   const comp = inp.slide === 'cta' ? 'cta' : inp.slide === 'info' ? 'info' : R() < 0.35 ? 'produto3d' : one(comps);
   // palavra gigante sempre cabe na largura (Unbounded 900 ≈ 0,95 em por letra; Design.tsx ainda mede e encolhe)
   const fit = (word: string, want: number, width = W + 40) => Math.min(want, width / Math.max(1, word.length * 0.95));
+  let nBlk = 0;
   const textBlock = (x: number, y: number, w: number, align: 'left' | 'center' | 'right', size: number, plate = false) => {
     // o bloco inteiro (chamada, título, apoio, preço) termina acima da área segura de baixo; se subir sobre a foto, ganha placa escura
     // nomes longos de produto (ex.: Volkswagen T-Cross 200 TSI Highline) diminuem para caber em até 2 linhas
@@ -84,15 +87,26 @@ export function localDesign(inp: DesignInput): Design {
     // linhas estimadas (Unbounded caixa alta ≈ 0,95 em por letra; serifa ≈ 0,5): título que quebra empurra o resto para baixo
     const ln = (t: string, sz: number, k: number) => Math.max(1, Math.ceil(t.length * sz * k / w));
     const n1 = ln(head1, size, 0.95), n2 = head2 ? ln(head2, size * 1.1, emph === 'sans' ? 0.95 : 0.55) : 0;
-    const est = (kicker ? 50 : 0) + size * 0.98 * n1 + (head2 ? size * 1.12 * n2 : 0) + (inp.subline ? 82 : 0) + (inp.price ? 170 : 0);
+    // apoio (Montserrat 36 px ≈ 0,55 em por letra) também quebra em coluna estreita; selo redondo de preço é mais alto que a pílula
+    const ns = inp.subline ? ln(inp.subline, 36, 0.55) : 0;
+    // selo redondo só para preço curto (ex.: R$ 99): preço longo no círculo fica miúdo demais
+    const ps0 = one(['pill', 'tag', 'burst'] as const), psc = r(0.9, 1.15);
+    const pstyle = ps0 === 'burst' && (inp.price ?? '').length > 7 ? 'pill' : ps0;
+    const ph = pstyle === 'burst' ? 300 * psc + 40 : 150;
+    const est = (kicker ? 50 : 0) + size * 0.98 * n1 + (head2 ? size * 1.12 * n2 : 0) + (inp.subline ? 24 + ns * 42 : 0) + (inp.price ? ph : 0);
     if (y + est > H - bot) { y = H - bot - est; plate = true; }
     let yy = y;
+    // bloco marcado: o render mede a altura real de cada texto (eh = altura estimada aqui) e empurra o resto do bloco
+    const blk = ++nBlk, lim = H - bot, n0 = L.length;
     if (kicker) { L.push({ t: 'text', text: kicker, x, y: yy, w, size: 26, font: 'sans', weight: 700, color: accent, align, upper: true, tracking: 0.32, enter: 'fade', delay: 6, plate }); yy += 50; }
     L.push({ t: 'text', text: head1, x, y: yy, w, size, font: 'sans', weight: 800, color: ink, align, tracking: -0.045, enter: anim(), delay: 10, plate });
     yy += size * 0.98 * n1;
     if (head2) { L.push({ t: 'text', text: head2, x, y: yy, w, size: size * r(0.95, 1.15), font: emph, weight: 500, color: accent, align, gradient: emph === 'serif', enter: anim(), delay: 16, plate }); yy += size * 1.12 * n2; }
-    if (inp.subline) { L.push({ t: 'text', text: inp.subline, x, y: yy + 12, w, size: 36, font: 'sans', weight: 400, color: ink, align, enter: 'fade', delay: 24, plate }); yy += 70; }
-    if (inp.price) L.push({ t: 'price', text: inp.price, x: align === 'center' ? x + w / 2 - 180 : align === 'right' ? x + w - 380 : x, y: yy + 26, scale: r(0.9, 1.15), style: one(['pill', 'tag', 'burst'] as const), enter: 'pop', delay: 30 });
+    if (inp.subline) { L.push({ t: 'text', text: inp.subline, x, y: yy + 12, w, size: 36, font: 'sans', weight: 400, color: ink, align, enter: 'fade', delay: 24, plate }); yy += 24 + ns * 42; }
+    const pw = pstyle === 'burst' ? 300 * psc : 360;
+    if (inp.price) L.push({ t: 'price', text: inp.price, x: align === 'center' ? x + w / 2 - pw / 2 : align === 'right' ? x + w - pw - 20 : x, y: yy + 26, scale: psc, style: pstyle, enter: 'pop', delay: 30 });
+    const ehs = [kicker ? 50 : -1, size * 0.98 * n1, head2 ? size * 1.12 * n2 : -1, inp.subline ? 24 + ns * 42 : -1].filter((v) => v >= 0);
+    L.slice(n0).forEach((l: any, i) => { l.blk = blk; l.lim = lim; if (l.t === 'text') l.eh = ehs[i]; });
     return yy;
   };
   const logo = (pos: 'top' | 'corner' | 'bottom') => L.push({ t: 'logo', x: pos === 'corner' ? 70 : W / 2 - 120, y: pos === 'bottom' ? (story ? H - bot + 30 : H - 105) : story ? 80 : 40, w: pos === 'corner' ? 190 : story ? 240 : 200, enter: 'fade' });

@@ -35,6 +35,8 @@ export type StoryParams = {
   layout?: 'foto' | 'colagem'; photos?: MediaRef[];
   /** a mídia principal é vídeo (o servidor confere pelo arquivo): Story sai em MP4 com a duração do vídeo */
   photoVideo?: boolean; videoDuration?: number;
+  /** Story em foto estática (JPG), mesmo com vídeo de fundo ou estilo motion: o fundo fica parado num quadro. */
+  still?: boolean;
   /** duração do Story em vídeo (10 ou 15 s); foto parada fica 5 s no Instagram */
   seconds?: number;
   /** layout livre gerado na hora (IA ou gerador local); quando existe, substitui o estilo de modelo */
@@ -170,3 +172,6 @@ export function estimateTimeline(p: ReelParams, durations: Record<string, number
   }
   return out;
 }
+
+/** Story sai em vídeo (MP4)? "Foto estática" escolhida vence tudo (estilo motion e vídeo de fundo viram um quadro parado). */
+export const storyIsVideo = (p: { still?: boolean; animated?: boolean; style?: string; photoVideo?: boolean }) => !p.still && Boolean(p.animated || p.style === 'motion' || p.photoVideo);
