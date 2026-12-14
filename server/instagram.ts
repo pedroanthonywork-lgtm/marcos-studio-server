@@ -4,8 +4,11 @@
 // O dono autoriza na tela da Meta (nunca pedimos senha). O token da Página (derivado do token longo) não expira;
 // fica criptografado (AES-256-GCM). Publicar exige: conta conectada + versão aprovada + mídia acessível publicamente.
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { type DB, id, j, now } from './db.ts';
+import { writeFileSync, mkdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { type DB, id, j, now, DATA_DIR } from './db.ts';
 import { decrypt, encrypt, randomToken } from './security.ts';
+import { store } from './media.ts';
 
 export const GRAPH = 'https://graph.facebook.com/v26.0';
 export const IG_API = GRAPH;
@@ -356,4 +359,51 @@ export async function dailyStoryCleanup(db: DB, at = new Date()) {
       catch (e) { log(db, row.tenant_id, it.cid, null, 'apagar-story', 'erro', `${(e as Error).message} · apague no celular`); }
     }
   }
+}
+/** Baixa para a Biblioteca as fotos dos últimos posts do Instagram conectado (só imagens, carrossel incluído).
+ *  Post já importado é pulado (stock_images guarda "ig:<id>"); foto idêntica a uma já enviada não duplica. */
+export async function importIgPhotos(db: DB, tenantId: string, unitId: string | null, maxPosts = 60) {
+  const accs = (unitId
+    ? db.prepare("SELECT * FROM ig_accounts WHERE tenant_id = ? AND unit_id = ? AND status = 'conectado'").all(tenantId, unitId)
+    : db.prepare("SELECT * FROM ig_accounts WHERE tenant_id = ? AND status = 'conectado'").all(tenantId)) as any[];
+  if (!accs.length) throw new Error('Conecte o Instagram da loja primeiro (menu Instagram) para importar as fotos.');
+  const tmp = join(DATA_DIR, 'tmp'); mkdirSync(tmp, { recursive: true });
+  let novos = 0, jaTinha = 0, falhas = 0, posts = 0;
+  for (const a of accs) {
+    const v = via(a), token = decrypt(a.token_enc);
+    let url: string | null = `${v.host}/${v.me}/media?${q({ fields: 'id,media_type,media_url,timestamp,children{id,media_type,media_url}', limit: '25', access_token: token })}`;
+    while (url && posts < maxPosts) {
+      const page: any = await call(url);
+      for (const m of page.data ?? []) {
+        if (posts >= maxPosts) break;
+        posts++;
+        const fotos = (m.media_type === 'CAROUSEL_ALBUM' ? (m.children?.data ?? []) : [m]).filter((c: any) => c.media_type === 'IMAGE' && c.media_url);
+        for (const c of fotos) {
+          const key = `ig:${c.id}`;
+          if (db.prepare('SELECT 1 FROM stock_images WHERE tenant_id = ? AND url = ?').get(tenantId, key)) continue;
+          try {
+            const img = await http(c.media_url, { signal: AbortSignal.timeout(30_000) });
+            if (!img.ok) { falhas++; continue; }
+            const file = join(tmp, `ig-${id()}`);
+            writeFileSync(file, Buffer.from(await img.arrayBuffer()));
+            const st = await store(tenantId, file);
+            if ('error' in st) { falhas++; continue; }
+            const dup = db.prepare('SELECT id FROM media WHERE tenant_id = ? AND sha256 = ?').get(tenantId, st.sha) as any;
+            let mediaId = dup?.id as string | undefined;
+            if (mediaId) jaTinha++;
+            else {
+              mediaId = id();
+              const dia = String(m.timestamp ?? '').slice(0, 10);
+              db.prepare(`INSERT INTO media (id, tenant_id, unit_id, kind, category, product, status, tags, filename, mime, size, sha256, path, origin, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+                .run(mediaId, tenantId, a.unit_id, st.kind, 'produto', null, 'novo', j(['instagram']), `instagram-${dia || c.id}.${st.ext}`, st.mime, st.size, st.sha, st.path, 'upload', now());
+              novos++;
+            }
+            db.prepare('INSERT OR REPLACE INTO stock_images (tenant_id, url, sku, media_id, archived) VALUES (?,?,?,?,0)').run(tenantId, key, 'instagram', mediaId);
+          } catch { falhas++; }
+        }
+      }
+      url = page.paging?.next ?? null;
+    }
+  }
+  return { posts, novos, jaTinha, falhas };
 }

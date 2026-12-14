@@ -13,7 +13,7 @@ import { interpretInstruction, review, aiEnabled, briefing, designs } from './ag
 import { SEASONS, upcomingSeasons, type DesignInput } from '../shared/design.ts';
 import { buildPlan } from '../shared/planner.ts';
 import { defaultCarousel, defaultReel, defaultStory, type MediaRef, type Params, type StoryKind, type CarouselModel } from '../shared/templates.ts';
-import { authorizeUrl, handleCallback, igConfigured, igConfig, publish, log as igLog, mediaInsights, acceptCollab, searchAudio, verifySignature, handleWebhook, dmConversations, dmMessages, dmSend } from './instagram.ts';
+import { authorizeUrl, handleCallback, igConfigured, igConfig, publish, log as igLog, mediaInsights, acceptCollab, searchAudio, verifySignature, handleWebhook, dmConversations, dmMessages, dmSend, importIgPhotos } from './instagram.ts';
 import { startStrategy, latestStrategies, suggestReply } from './strategy.ts';
 import { randomToken, sha256 } from './security.ts';
 import { syncStock, stockConfigured } from './stock.ts';
@@ -163,6 +163,15 @@ export function createApp(db: DB) {
     const r = await syncStock(db, req.me!.tenant_id);
     audit(db, req.me!.tenant_id, req.me!.id, 'estoque.importado', r);
     res.json(r);
+  }));
+  /** Baixa para a Biblioteca as fotos dos últimos posts do Instagram conectado (server/instagram.ts › importIgPhotos). */
+  app.post('/api/instagram/importar-fotos', editor, ah(async (req, res) => {
+    const unit = typeof req.body?.unit === 'string' && req.body.unit ? req.body.unit : null;
+    try {
+      const r = await importIgPhotos(db, req.me!.tenant_id, unit);
+      audit(db, req.me!.tenant_id, req.me!.id, 'midia.instagram-importado', r);
+      res.json(r);
+    } catch (e) { res.status(400).json({ error: (e as Error).message }); }
   }));
   app.patch('/api/media/batch', editor, (req, res) => {
     const ids: string[] = Array.isArray(req.body?.ids) ? req.body.ids.slice(0, 500).map(String) : [];
