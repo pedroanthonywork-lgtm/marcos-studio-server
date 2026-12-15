@@ -1,9 +1,9 @@
 // API do Opção Digital Experience. Cada consulta filtra por tenant_id da sessão (isolamento entre clientes).
 import express, { type Request, type Response, type NextFunction } from 'express';
 import multer from 'multer';
-import { existsSync, mkdirSync, readFileSync, writeFileSync, createWriteStream, renameSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync, createReadStream, createWriteStream, renameSync, rmSync, statSync } from 'node:fs';
 import { pipeline } from 'node:stream/promises';
-import { timingSafeEqual } from 'node:crypto';
+import { createHash, timingSafeEqual } from 'node:crypto';
 import { resolve, join } from 'node:path';
 import { type DB, audit, id, j, now, pj, tx, DATA_DIR } from './db.ts';
 import { createSession, invite, loadUser, login, requireAuth, resendVerification, setSessionCookie, verifyEmail, rateLimited, type Me, SESSION_COOKIE } from './auth.ts';
@@ -23,6 +23,7 @@ export const ENGINE_OPS = ['render.story', 'render.carousel', 'render.reel', 're
 const LEASE_MS = 90_000;
 const MAX_ATTEMPTS = 3;
 const BRAND_DIR = resolve('brand-intelligence');
+const INSTALLER = join(DATA_DIR, 'motor-instalar.zip');
 
 const appUrl = (req: Request) => process.env.APP_URL ?? `${req.protocol}://${req.get('host')}`;
 const ah = (fn: (req: Request, res: Response) => unknown) => (req: Request, res: Response, next: NextFunction) => Promise.resolve(fn(req, res)).catch(next);
@@ -391,7 +392,7 @@ export function createApp(db: DB) {
     const rows = db.prepare(`SELECT j.id, j.op, j.status, j.progress, j.message, j.attempts, j.created_at, j.updated_at, j.finished_at, j.engine_id, p.title, p.id AS production_id, p.unit_id
       FROM jobs j LEFT JOIN versions v ON v.id = j.version_id LEFT JOIN productions p ON p.id = v.production_id WHERE j.tenant_id = ? ORDER BY j.created_at DESC LIMIT 200`).all(req.me!.tenant_id);
     const engines = db.prepare('SELECT id, name, last_seen, version, info, revoked_at FROM engines WHERE tenant_id = ? AND token_hash IS NOT NULL ORDER BY last_seen DESC').all(req.me!.tenant_id) as any[];
-    res.json({ jobs: rows, engines: engines.map((e) => ({ ...e, info: pj(e.info, {}), online: e.last_seen > now() - 60_000 && !e.revoked_at })) });
+    res.json({ jobs: rows, engines: engines.map((e) => ({ ...e, info: pj(e.info, {}), online: e.last_seen > now() - 60_000 && !e.revoked_at })), installerMb: existsSync(INSTALLER) ? Math.round(statSync(INSTALLER).size / 1e6) : null });
   });
   app.post('/api/jobs/:id/cancel', editor, (req, res) => {
     const r = db.prepare("UPDATE jobs SET status = 'cancelado', updated_at = ?, finished_at = ? WHERE id = ? AND tenant_id = ? AND status IN ('fila','executando')").run(now(), now(), String(req.params.id), req.me!.tenant_id);
@@ -407,6 +408,22 @@ export function createApp(db: DB) {
     db.prepare('INSERT INTO engines (id, tenant_id, name, pair_code_hash, pair_expires_at, created_at) VALUES (?,?,?,?,?,?)').run(eid, req.me!.tenant_id, 'Motor local (aguardando)', sha256(code), now() + 15 * 60_000, now());
     res.json({ code, expiresInMin: 15 });
   });
+  // Instalador do motor (zip com a URL desta nuvem, sem chaves): o dono baixa; a P7 envia em partes por deploy/enviar-motor.mjs.
+  app.get('/api/engines/installer', owner, (_req, res) => {
+    if (!existsSync(INSTALLER)) return res.status(404).json({ error: 'O instalador ainda não foi enviado para a nuvem.' });
+    res.download(INSTALLER, 'OPCAO-GAMES-MOTOR-INSTALAR.zip');
+  });
+  app.post('/api/engines/installer', admin, ah(async (req, res) => {
+    const tmp = INSTALLER + '.partial';
+    await pipeline(req, createWriteStream(tmp, { flags: Number(req.query.part ?? 0) === 0 ? 'w' : 'a' }));
+    if (req.query.last !== '1') return res.json({ ok: true });
+    const h = createHash('sha256');
+    await pipeline(createReadStream(tmp), h);
+    if (h.digest('hex') !== req.query.sha256) { rmSync(tmp); return res.status(400).json({ error: 'Arquivo incompleto: envie de novo.' }); }
+    renameSync(tmp, INSTALLER);
+    audit(db, req.me!.tenant_id, req.me!.id, 'motor.instalador', { size: statSync(INSTALLER).size });
+    res.json({ ok: true, size: statSync(INSTALLER).size });
+  }));
   app.post('/api/engines/:id/revoke', owner, (req, res) => {
     db.prepare('UPDATE engines SET revoked_at = ?, token_hash = NULL WHERE id = ? AND tenant_id = ?').run(now(), String(req.params.id), req.me!.tenant_id);
     res.json({ ok: true });
